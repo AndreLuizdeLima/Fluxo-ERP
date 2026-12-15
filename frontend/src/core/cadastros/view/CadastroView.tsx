@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Spinner } from "@/components/ui/spinner";
 import type { Registro, FormularioProps } from "../model/cadastro";
 import type { useCadastro } from "../view-model/useCadastro";
+import { CadastroFiltros } from "./CadastroFiltros";
 
 export type Coluna<T> = { titulo: string; valor: (item: T) => ReactNode };
 const Modal = ({
@@ -59,8 +60,11 @@ export const CadastroView = <T extends Registro, C, U>({
   vm,
   formulario,
   largura,
+  filtravel = false,
 }: {
   largura?: "lg" | "2xl";
+  /** Exibe pesquisa por nome e filtro de situação (requer suporte da API). */
+  filtravel?: boolean;
   titulo: string;
   singular: string;
   colunas: Coluna<T>[];
@@ -78,6 +82,13 @@ export const CadastroView = <T extends Registro, C, U>({
           Novo cadastro
         </Button>
       </header>
+      {filtravel && (
+        <CadastroFiltros
+          filtros={vm.filtros}
+          filtrar={vm.filtrar}
+          desabilitado={vm.ocupado}
+        />
+      )}
       <div className="min-w-0 rounded-xl border bg-card">
         {vm.carregando ? (
           <div
@@ -194,7 +205,9 @@ export const CadastroView = <T extends Registro, C, U>({
                         colSpan={colunas.length + 2}
                         className="p-8 text-center text-muted-foreground"
                       >
-                        Nenhum cadastro nesta página.
+                        {vm.filtros.busca || vm.filtros.isActive !== undefined
+                          ? "Nenhum cadastro encontrado para os filtros informados."
+                          : "Nenhum cadastro nesta página."}
                       </td>
                     </tr>
                   )}

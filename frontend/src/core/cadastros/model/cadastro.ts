@@ -15,12 +15,15 @@ export type Pagina<T> = {
   meta: { page: number; total: number; hasNextPage: boolean };
 };
 export type Request = (path: string, init?: RequestInit) => Promise<Response>;
+/** Filtros opcionais de listagem; recursos sem suporte simplesmente não os usam. */
+export type Filtros = { busca?: string; isActive?: boolean };
 export type CadastroApi<T, C, U> = {
   recurso: string;
   listar: (
     request: Request,
     page: number,
     signal: AbortSignal,
+    filtros?: Filtros,
   ) => Promise<Pagina<T>>;
   consultar: (request: Request, id: number, signal: AbortSignal) => Promise<T>;
   criar: (request: Request, payload: C) => Promise<T>;
@@ -46,10 +49,13 @@ export const criarCadastroApi = <T extends Registro, C, U>(
     );
   return {
     recurso: path.replace(/^\//, ""),
-    listar: async (request, page, signal) =>
-      readJson<Pagina<T>>(
-        await request(`${path}?page=${page}&limit=20`, { signal }),
-      ),
+    listar: async (request, page, signal, filtros = {}) => {
+      const query = new URLSearchParams({ page: String(page), limit: "20" });
+      if (filtros.busca) query.set("busca", filtros.busca);
+      if (filtros.isActive !== undefined)
+        query.set("isActive", String(filtros.isActive));
+      return readJson<Pagina<T>>(await request(`${path}?${query}`, { signal }));
+    },
     consultar: async (request, id, signal) =>
       readJson<T>(await request(`${path}/${id}`, { signal })),
     criar: (request, payload) => enviar(request, path, "POST", payload),

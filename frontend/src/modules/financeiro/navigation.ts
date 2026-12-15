@@ -15,6 +15,8 @@ export type NavigationItem = {
   label: string;
   to: string;
   icon: LucideIcon;
+  /** Rótulo opcional de agrupamento na sidebar. */
+  group?: string;
 };
 
 export const financeiroNavigationItems: NavigationItem[] = [

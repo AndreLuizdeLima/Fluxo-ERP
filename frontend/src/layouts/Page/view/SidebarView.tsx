@@ -6,6 +6,7 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -19,7 +20,8 @@ import { usePageSidebarViewModel } from "../view-model/usePageSidebarViewModel";
 
 const SidebarView = () => {
   const {
-    items,
+    groups,
+    generalLabel,
     generalItems,
     handleNavigate,
     activeModule,
@@ -29,7 +31,7 @@ const SidebarView = () => {
     setModulePickerOpen,
   } = usePageSidebarViewModel();
 
-  const renderItems = (navigation: typeof items) => (
+  const renderItems = (navigation: typeof generalItems) => (
     <SidebarMenu>
       {navigation.map(({ id, label, to, icon: Icon, isActive }) => (
         <SidebarMenuItem key={id}>
@@ -91,14 +93,22 @@ const SidebarView = () => {
             </PopoverContent>
           </Popover>
         </div>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <nav aria-label="Navegação principal">{renderItems(items)}</nav>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        <nav aria-label="Navegação principal">
+          {groups.map(({ label, items: groupItems }, index) => (
+            <SidebarGroup key={label ?? index}>
+              {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
+              <SidebarGroupContent>
+                {renderItems(groupItems)}
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </nav>
       </SidebarContent>
       <SidebarFooter className="border-t border-white">
         <nav aria-label="Configurações globais">
+          {generalLabel && (
+            <SidebarGroupLabel>{generalLabel}</SidebarGroupLabel>
+          )}
           {renderItems(generalItems)}
         </nav>
       </SidebarFooter>

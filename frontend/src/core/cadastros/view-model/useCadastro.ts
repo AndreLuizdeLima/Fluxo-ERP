@@ -8,7 +8,7 @@ import { useAuth } from "@/auth/useAuth";
 import { toast } from "@/components/ui/toast";
 import { mensagemDeErro } from "@/lib/erros";
 import { chaves } from "@/lib/query-keys";
-import type { CadastroApi, Registro, Modo } from "../model/cadastro";
+import type { CadastroApi, Filtros, Registro, Modo } from "../model/cadastro";
 
 export type Politica<T, U> = {
   nome: (item: T) => string;
@@ -24,9 +24,10 @@ export const useCadastro = <T extends Registro, C, U>(
   const { request, getGeneration } = useAuth();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
+  const [filtros, setFiltros] = useState<Filtros>({});
   const lista = useQuery({
-    queryKey: chaves.lista(api.recurso, page),
-    queryFn: ({ signal }) => api.listar(request, page, signal),
+    queryKey: [...chaves.lista(api.recurso, page), filtros],
+    queryFn: ({ signal }) => api.listar(request, page, signal, filtros),
     placeholderData: keepPreviousData,
   });
   const [modal, setModal] = useState<{
@@ -160,6 +161,11 @@ export const useCadastro = <T extends Registro, C, U>(
     carregando: lista.isPending,
     page,
     mudarPagina: (nova: number) => setPage(nova),
+    filtros,
+    filtrar: (novos: Filtros) => {
+      setFiltros(novos);
+      setPage(1);
+    },
     recarregar,
     modal,
     abrir,

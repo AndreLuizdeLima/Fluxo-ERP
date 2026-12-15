@@ -1,6 +1,7 @@
 import { CadastrosModule } from './modules/cadastros/cadastros.module';
 import { FinanceiroModule } from './modules/financeiro/financeiro.module';
 import { FiscalModule } from './modules/fiscal/fiscal.module';
+import { DepartamentoPessoalModule } from './modules/departamento-pessoal/departamento-pessoal.module';
 import { HealthController } from './health.controller';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigType } from '@nestjs/config';
@@ -36,6 +37,7 @@ import { AuthModule } from './core/auth/auth.module';
 
     FinanceiroModule,
     FiscalModule,
+    DepartamentoPessoalModule,
     UsersModule,
     AuthModule,
   ],

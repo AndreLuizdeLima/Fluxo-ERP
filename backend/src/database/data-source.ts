@@ -11,6 +11,8 @@ import { PlanoDeConta } from '@/modules/financeiro/plano-de-contas/entities/plan
 import { Conta } from '@/modules/financeiro/operacoes/entities/conta.entity';
 import { Liquidacao } from '@/modules/financeiro/operacoes/entities/liquidacao.entity';
 import { Movimento } from '@/modules/financeiro/operacoes/entities/movimento.entity';
+import { Cargo } from '@/modules/departamento-pessoal/cargos/entities/cargo.entity';
+import { Departamento } from '@/modules/departamento-pessoal/departamentos/entities/departamento.entity';
 
 export default new DataSource({
   type: 'postgres',
@@ -31,6 +33,9 @@ export default new DataSource({
     Conta,
     Liquidacao,
     Movimento,
+
+    Cargo,
+    Departamento,
   ],
   migrations: [join(__dirname, 'migrations', '*.js')],
   migrationsTableName: 'implantacao_migrations',

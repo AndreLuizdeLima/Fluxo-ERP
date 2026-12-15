@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { matchPath, useLocation, useNavigate } from "react-router";
 import { useSidebar } from "@/components/ui/sidebar";
-import { businessModules, futureModules, moduleForPath, sharedNavigationItems } from "@/modules/registry";
+import {
+  businessModules,
+  futureModules,
+  moduleForPath,
+  sharedNavigationItems,
+} from "@/modules/registry";
 
 export const usePageSidebarViewModel = () => {
   const { pathname, search } = useLocation();
@@ -10,12 +15,24 @@ export const usePageSidebarViewModel = () => {
   const navigate = useNavigate();
   const [modulePickerOpen, setModulePickerOpen] = useState(false);
   const activeModule = moduleForPath(pathname, search);
-  const markActive = (items: typeof sharedNavigationItems) => items.map((item) => ({
-    ...item,
-    isActive: !!matchPath({ path: item.to, end: true }, pathname),
-  }));
+  const markActive = (items: typeof sharedNavigationItems) =>
+    items.map((item) => ({
+      ...item,
+      isActive: !!matchPath({ path: item.to, end: true }, pathname),
+    }));
 
   const items = markActive(activeModule.navigation);
+  // Agrupa preservando a ordem; itens sem grupo formam um bloco sem rótulo.
+  const groups = items.reduce<{ label?: string; items: typeof items }[]>(
+    (acc, item) => {
+      const last = acc.at(-1);
+      if (last && last.label === item.group) last.items.push(item);
+      else acc.push({ label: item.group, items: [item] });
+      return acc;
+    },
+    [],
+  );
+  const generalLabel = groups.some(({ label }) => label) ? "Geral" : undefined;
   const generalItems = sharedNavigationItems.map((item) => ({
     isActive: !!matchPath({ path: item.to, end: false }, pathname),
     ...item,
@@ -28,9 +45,26 @@ export const usePageSidebarViewModel = () => {
   };
 
   const selectModule = (id: string) => {
-    const selected = businessModules.find((module) => module.id === id && module.available);
-    if (selected) { navigate(selected.home); handleNavigate(); }
+    const selected = businessModules.find(
+      (module) => module.id === id && module.available,
+    );
+    if (selected) {
+      navigate(selected.home);
+      handleNavigate();
+    }
   };
 
-  return { items, generalItems, futureModules, modulePickerOpen, setModulePickerOpen, handleNavigate, activeModule, modules: businessModules.filter((module) => module.available), selectModule };
+  return {
+    items,
+    groups,
+    generalLabel,
+    generalItems,
+    futureModules,
+    modulePickerOpen,
+    setModulePickerOpen,
+    handleNavigate,
+    activeModule,
+    modules: businessModules.filter((module) => module.available),
+    selectModule,
+  };
 };

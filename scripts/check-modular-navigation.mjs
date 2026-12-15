@@ -9,7 +9,8 @@ const load = (file, imports = {}) => {
   return exports;
 };
 const navigation = load('frontend/src/modules/financeiro/navigation.ts');
-const { businessModules, moduleForPath, sharedNavigationItems } = load('frontend/src/modules/registry.ts', { './financeiro/navigation': navigation });
+const dp = load('frontend/src/modules/departamento-pessoal/navigation.ts');
+const { businessModules, moduleForPath, sharedNavigationItems } = load('frontend/src/modules/registry.ts', { './financeiro/navigation': navigation, './departamento-pessoal/navigation': dp });
 for (const item of navigation.financeiroNavigationItems) assert.equal(moduleForPath(item.to).id, 'financeiro');
 assert.equal(moduleForPath('/usuarios').id, 'financeiro');
 assert.equal(moduleForPath('/contas-a-pagar', '?modulo=invalido').id, 'financeiro');
@@ -23,4 +24,14 @@ for (const path of ['/configuracoes', '/configuracoes/empresa', '/configuracoes/
     assert.equal(moduleForPath(path, `?modulo=${modulo.id}`).id, modulo.id);
   }
 }
+// Departamento Pessoal: módulo disponível, identificado pelo prefixo da URL.
+const modDp = businessModules.find(({ id }) => id === 'departamento-pessoal');
+assert.ok(modDp?.available);
+assert.equal(modDp.home, '/departamento-pessoal/cargos');
+assert.equal(dp.departamentoPessoalNavigationItems.map(({ to }) => to).join(','), '/departamento-pessoal/cargos,/departamento-pessoal/departamentos');
+for (const path of ['/departamento-pessoal', '/departamento-pessoal/cargos', '/departamento-pessoal/departamentos', modDp.home])
+  assert.equal(moduleForPath(path).id, 'departamento-pessoal');
+assert.equal(moduleForPath('/departamento-pessoalx').id, 'financeiro');
+assert.equal(moduleForPath('/configuracoes/empresa', '?modulo=departamento-pessoal').id, 'departamento-pessoal');
+for (const item of navigation.financeiroNavigationItems) assert.equal(item.group, undefined);
 console.log('Navegação modular e acesso global a Configurações verificados.');

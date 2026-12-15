@@ -1,13 +1,12 @@
-import {
-  Landmark,
-  Settings,
-  Users,
-  BookOpen,
-} from "lucide-react";
+import { Landmark, Settings, Users, BookOpen } from "lucide-react";
 import {
   financeiroNavigationItems,
   type NavigationItem,
 } from "./financeiro/navigation";
+import {
+  DEPARTAMENTO_PESSOAL_PREFIXO,
+  departamentoPessoalNavigationItems,
+} from "./departamento-pessoal/navigation";
 
 export type BusinessModule = {
   id: string;
@@ -30,21 +29,37 @@ export const businessModules: BusinessModule[] = [
     available: true,
     navigation: financeiroNavigationItems,
   },
+  {
+    id: "departamento-pessoal",
+    name: "Departamento Pessoal",
+    description: "Cadastros de pessoal",
+    icon: Users,
+    home: `${DEPARTAMENTO_PESSOAL_PREFIXO}/cargos`,
+    routePrefix: DEPARTAMENTO_PESSOAL_PREFIXO,
+    available: true,
+    navigation: departamentoPessoalNavigationItems,
+  },
 ];
 
 export const futureModules = [
-  { id: "departamento-pessoal", name: "Departamento Pessoal", icon: Users },
   { id: "contabil", name: "Contábil", icon: BookOpen },
 ];
 
 export const sharedNavigationItems: NavigationItem[] = [
-  { id: "configuracoes", label: "Configurações", to: "/configuracoes", icon: Settings },
+  {
+    id: "configuracoes",
+    label: "Configurações",
+    to: "/configuracoes",
+    icon: Settings,
+  },
 ];
 
 export function moduleForPath(pathname: string, search = ""): BusinessModule {
-  const isGlobal = pathname === "/usuarios" || sharedNavigationItems.some(
-    ({ to }) => pathname === to || pathname.startsWith(`${to}/`),
-  );
+  const isGlobal =
+    pathname === "/usuarios" ||
+    sharedNavigationItems.some(
+      ({ to }) => pathname === to || pathname.startsWith(`${to}/`),
+    );
   if (isGlobal) {
     const moduleId = new URLSearchParams(search).get("modulo");
     return (
