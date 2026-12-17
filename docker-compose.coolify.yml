@@ -19,7 +19,11 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-fluxo}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
-      - ${FLUXO_POSTGRES_DATA_DIR:?}:/var/lib/postgresql/data
+      - type: bind
+        source: /home/andre/docker/Projeto-Financeiro-FullStack/docker-data/postgres
+        target: /var/lib/postgresql/data
+        bind:
+          create_host_path: false
     healthcheck:
       test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s
