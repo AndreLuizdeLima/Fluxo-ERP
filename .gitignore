@@ -1,6 +1,6 @@
 .DS_Store
 
-# Implantação local: segredos, backups e dados persistentes
+.env
 .env.deploy
 /docker-data/
 /backups/
